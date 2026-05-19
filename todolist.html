@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TODOリスト</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background-color: #f0f4f8;
+      color: #333;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.8rem;
+      margin-bottom: 24px;
+      color: #2c3e50;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #dde3ea;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-area input:focus {
+      border-color: #4A90D9;
+    }
+
+    .input-area button {
+      padding: 12px 20px;
+      background-color: #4A90D9;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .input-area button:hover {
+      background-color: #357ABD;
+    }
+
+    .summary {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .summary span {
+      background: #f0f4f8;
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+
+    .summary .incomplete {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .summary .complete {
+      background: #d1e7dd;
+      color: #0f5132;
+    }
+
+    .todo-list {
+      list-style: none;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #f8f9fa;
+      transition: background-color 0.2s;
+    }
+
+    .todo-item:hover {
+      background: #eef2f7;
+    }
+
+    .todo-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: #4A90D9;
+      flex-shrink: 0;
+    }
+
+    .todo-item .todo-text {
+      flex: 1;
+      font-size: 1rem;
+      word-break: break-all;
+    }
+
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+      color: #aaa;
+    }
+
+    .todo-item .delete-btn {
+      padding: 6px 12px;
+      background-color: #e74c3c;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .todo-item .delete-btn:hover {
+      background-color: #c0392b;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #aaa;
+      font-size: 0.95rem;
+      padding: 30px 0;
+    }
+
+    /* ローディング */
+    .loading {
+      text-align: center;
+      color: #aaa;
+      font-size: 0.95rem;
+      padding: 30px 0;
+    }
+
+    /* 状態通知 */
+    .notice {
+      text-align: center;
+      font-size: 0.8rem;
+      margin-top: 16px;
+      height: 20px;
+      transition: opacity 0.5s;
+    }
+
+    .notice.success { color: #27AE60; }
+    .notice.error { color: #e74c3c; }
+
+    /* 接続状態 */
+    .connection-status {
+      text-align: center;
+      font-size: 0.75rem;
+      margin-bottom: 16px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .connection-status.online {
+      background: #d1e7dd;
+      color: #0f5132;
+    }
+
+    .connection-status.loading {
+      background: #fff3cd;
+      color: #856404;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📝 TODOリスト</h1>
+
+    <div class="connection-status loading" id="connectionStatus">
+      🔄 Firebaseに接続中...
+    </div>
+
+    <div class="input-area">
+      <input
+        type="text"
+        id="todoInput"
+        placeholder="TODOを入力してください..."
+        disabled
+      />
+      <button onclick="addTodo()" id="addBtn" disabled>追加</button>
+    </div>
+
+    <div class="summary">
+      <span class="incomplete">未完了：<strong id="incompleteCount">0</strong> 件</span>
+      <span class="complete">完了：<strong id="completeCount">0</strong> 件</span>
+    </div>
+
+    <ul class="todo-list" id="todoList">
+      <li class="loading">🔄 データを読み込み中...</li>
+    </ul>
+
+    <div class="notice" id="notice"></div>
+  </div>
+
+  <!-- Fire▍
